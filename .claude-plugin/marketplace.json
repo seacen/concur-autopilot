@@ -1,0 +1,15 @@
+{
+  "name": "concur-autopilot",
+  "owner": {
+    "name": "Seacen Zhao",
+    "url": "https://github.com/seacen"
+  },
+  "description": "File SAP Concur expense claims with your AI agent.",
+  "plugins": [
+    {
+      "name": "concur-autopilot",
+      "source": "./",
+      "description": "File SAP Concur expense claims with your AI agent."
+    }
+  ]
+}
