@@ -158,6 +158,36 @@
       };
     },
 
+    // Pick the sign-in link out of a Concur sign-in email, or out of what the user pasted.
+    // mailText: the message as text (HTML works too); concurAddress: the user's Concur
+    // address, e.g. https://eu2.concursolutions.com. Unwraps Microsoft Safe Links and
+    // accepts only an https otl_verify link on the Concur address's own domain; anything
+    // else comes back as { link: null, reason, hosts } so nothing unexpected gets opened.
+    // open = true also opens the link in this tab, so it needn't be copied again.
+    signInLink(mailText, concurAddress, open = false) {
+      const labels = new URL(concurAddress).hostname.toLowerCase().split('.');
+      const domain = (labels.length > 2 ? labels.slice(1) : labels).join('.');
+      const onDomain = (h) => h === domain || h.endsWith('.' + domain);
+      const urls = [];
+      for (const raw of String(mailText).match(/https?:\/\/[^\s"'<>()[\]]+/g) || []) {
+        let u;
+        try { u = new URL(raw.replace(/&amp;/g, '&').replace(/[.,;:]+$/, '')); } catch (e) { continue; }
+        const inner = /(^|\.)safelinks\.protection\.outlook\.com$/i.test(u.hostname) && u.searchParams.get('url');
+        if (inner) { try { u = new URL(inner); } catch (e) { continue; } }
+        urls.push(u);
+      }
+      const hosts = [...new Set(urls.map((u) => u.hostname.toLowerCase()))];
+      const otl = urls.filter((u) => /otl_verify/i.test(u.pathname) && u.search);
+      const good = [...new Set(otl.filter((u) => u.protocol === 'https:' && onDomain(u.hostname.toLowerCase())).map((u) => u.href))];
+      if (good.length === 1) {
+        if (open) setTimeout(() => { location.href = good[0]; }, 100);
+        return { link: good[0], domain, opened: !!open };
+      }
+      const reason = good.length > 1 ? 'several sign-in links'
+        : otl.length ? `sign-in link is not on ${domain}` : 'no sign-in link';
+      return { link: null, reason, domain, hosts };
+    },
+
     // Fields of the form currently open (report header dialog or expense page).
     readForm() {
       return { fields: fieldEls().map(describe), messages: messages() };
