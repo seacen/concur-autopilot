@@ -1,12 +1,14 @@
 <div align="center">
 
+<img src="skills/concur-autopilot/assets/icon.svg" width="96" alt="">
+
 # Concur Autopilot
 
 **Tell your AI what you spent and where the receipts are. It fills in your SAP Concur expense report.**
 
 **English** · [中文](README.zh-CN.md)
 
-![version](https://img.shields.io/badge/version-0.2.1-1D1D1F?style=flat-square)
+![version](https://img.shields.io/badge/version-0.2.2-1D1D1F?style=flat-square)
 ![agents](https://img.shields.io/badge/agents-Claude_Code_%C2%B7_Codex_%C2%B7_Qoder_%C2%B7_any_skill_loader-1D1D1F?style=flat-square)
 ![platform](https://img.shields.io/badge/Windows_%C2%B7_macOS-1D1D1F?style=flat-square)
 ![install](https://img.shields.io/badge/nothing_to_install-1D1D1F?style=flat-square)

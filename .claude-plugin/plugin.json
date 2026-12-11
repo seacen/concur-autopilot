@@ -1,12 +1,19 @@
 {
   "name": "concur-autopilot",
   "displayName": "Concur Autopilot",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Ask your agent to file an expense claim in SAP Concur: it signs in, creates the report, enters each expense, uploads invoices and itineraries, checks totals and policy alerts, and stops for you to submit.",
   "author": {
     "name": "Seacen Zhao",
     "url": "https://github.com/seacen"
   },
   "repository": "https://github.com/seacen/concur-autopilot",
-  "keywords": ["concur", "expense", "reimbursement", "receipts", "browser-automation"]
+  "keywords": [
+    "concur",
+    "expense",
+    "reimbursement",
+    "receipts",
+    "browser-automation"
+  ],
+  "icon": "./skills/concur-autopilot/assets/icon.png"
 }

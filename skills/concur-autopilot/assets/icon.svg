@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Concur Autopilot</title>
+  <rect width="512" height="512" rx="116" fill="#17171C"/>
+  <g stroke="#FFB020" stroke-width="20" stroke-linecap="round">
+    <path d="M70 196H126M90 246H126M108 296H126"/>
+  </g>
+  <path d="M166 92H330Q346 92 346 108V396l-24.5-16-24.5 16-24.5-16-24.5 16-24.5-16-24.5 16-24.5-16-24.5 16V108Q150 92 166 92Z" fill="#F4F1EA"/>
+  <g fill="#BDB6A6">
+    <rect x="182" y="136" width="132" height="18" rx="9"/>
+    <rect x="182" y="182" width="96" height="18" rx="9"/>
+    <rect x="182" y="228" width="114" height="18" rx="9"/>
+  </g>
+  <circle cx="352" cy="356" r="86" fill="#FFB020" stroke="#17171C" stroke-width="18"/>
+  <path d="M310 358L340 388L396 328" fill="none" stroke="#17171C" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
