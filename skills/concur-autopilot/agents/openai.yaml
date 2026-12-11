@@ -3,4 +3,4 @@ interface:
   short_description: "Tell your agent what you spent and where the receipts are. It fills in the SAP Concur report, attaches the invoices, checks the totals and stops for you to submit."
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.png"
-  brand_color: "#FFB020"
+  brand_color: "#0070F2"

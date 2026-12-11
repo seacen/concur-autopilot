@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "concur-autopilot",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Ask your agent to file an expense claim in SAP Concur: it signs in, creates the report, enters each expense, uploads invoices and itineraries, checks totals and policy alerts, and stops for you to submit.",
   "extensions": {
     "com.openai": {
@@ -20,7 +20,7 @@
           "File my taxi and train receipts from last week's trip in Concur.",
           "The invoices are in my Downloads folder; put them in a new Concur report."
         ],
-        "brandColor": "#FFB020",
+        "brandColor": "#0070F2",
         "composerIcon": "./skills/concur-autopilot/assets/icon.png",
         "logo": "./skills/concur-autopilot/assets/icon.png"
       }
