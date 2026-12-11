@@ -8,9 +8,9 @@
 
 [English](README.md) · **中文**
 
-![version](https://img.shields.io/badge/version-0.2.6-0070F2?style=flat-square&labelColor=131E29)
+![version](https://img.shields.io/badge/version-0.2.7-0070F2?style=flat-square&labelColor=131E29)
 ![agents](https://img.shields.io/badge/agents-Claude_Code_%C2%B7_Codex_%C2%B7_Qoder_%C2%B7_more-0070F2?style=flat-square&labelColor=131E29)
-![platform](https://img.shields.io/badge/platform-Windows_%C2%B7_macOS-0070F2?style=flat-square&labelColor=131E29)
+![platform](https://img.shields.io/badge/OS-Windows_%C2%B7_macOS-0070F2?style=flat-square&labelColor=131E29)
 ![install](https://img.shields.io/badge/install-nothing_needed-0070F2?style=flat-square&labelColor=131E29)
 
 </div>
