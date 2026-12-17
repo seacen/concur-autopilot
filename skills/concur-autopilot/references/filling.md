@@ -4,7 +4,7 @@ How to create the report, enter each expense, verify and submit it with the help
 
 ## The helpers
 
-Every call returns JSON describing what happened. Read it before the next step; for something visual, such as a receipt's page count or a dialog you don't recognise, take a screenshot rather than guess.
+Every call returns JSON describing what happened; the ones that wait on the page return it through a Promise. Send the call bare (`concur.report()`): the browser tool waits for the Promise and prints the object, while `JSON.stringify(concur.report())` prints only `{}`. Read the result before the next step; for something visual, such as a receipt's page count or a dialog you don't recognise, take a screenshot rather than guess.
 
 | Call | Does | Returns |
 |---|---|---|
@@ -42,7 +42,7 @@ To change a saved expense, click its row's `expense-type-cell` on the report pag
 - `check(plan)`: every planned row present, nothing extra, every row has a receipt, totals match.
 - Open each receipt that should have extra pages and count them.
 - Read `alerts`. Errors block submission and must be fixed. Warnings are policy reminders: confirm each one is satisfied or explain it in the hand-over.
-- On `/nui/expense`, `unattachedReceipts()` shows files left behind by abandoned forms. `deleteReceipt` the ones you uploaded, and only those.
+- On `/nui/expense`, `unattachedReceipts()` shows files left behind by abandoned forms, and by deleted reports: deleting a report puts its receipts back in this library. `deleteReceipt` the ones you uploaded, and only those.
 
 ## Submit, after the user's yes
 

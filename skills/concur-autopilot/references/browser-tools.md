@@ -43,7 +43,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<skill>\scripts\concur.ps1"
 agent-browser --session concur eval 'concur.report()'
 ```
 
-Windows PowerShell 5.1 drops the double quotes inside any argument it passes to another program, and treats curly quotes (“ ” ‘ ’) as its own string delimiters. `concur.ps1` base64-encodes the call and `-CallFile` keeps it off the command line, which covers JavaScript. For agent-browser's own commands, write selectors without double quotes (`[data-nuiexp=upload-receipt]`) or use the `@e` refs from `snapshot`.
+Windows PowerShell 5.1 drops the double quotes inside any argument it passes to another program, and treats curly quotes (“ ” ‘ ’) as its own string delimiters. So on Windows send every JavaScript call through `concur.ps1`, never a bare `agent-browser eval`: it base64-encodes the call, and `-CallFile` keeps it off the command line. For agent-browser's own commands, write selectors without double quotes (`[data-nuiexp=upload-receipt]`) or use the `@e` refs from `snapshot`.
 
 **Upload**: `agent-browser --session concur upload '[data-nuiexp=upload-receipt]' "C:\path\invoice.pdf"`.
 
