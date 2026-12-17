@@ -19,32 +19,35 @@ Use one named session and a profile folder that survives runs, so sign-in persis
 | profile | `$env:USERPROFILE\.concur-autopilot\browser-profile` | `~/.concur-autopilot/browser-profile` |
 
 ```powershell
+# --init-script loads concur.js into every page of the session, reloads included.
 # --idle-timeout 0: sign-in may wait on the user. Use the flag: it overrides a
 # config file's idleTimeout, while the AGENT_BROWSER_IDLE_TIMEOUT_MS variable doesn't.
-agent-browser --session concur --headed --idle-timeout 0 --profile "$env:USERPROFILE\.concur-autopilot\browser-profile" open https://<host>.concursolutions.com/
+agent-browser --session concur --headed --idle-timeout 0 --profile "$env:USERPROFILE\.concur-autopilot\browser-profile" --init-script "<skill>\scripts\concur.js" open https://<host>.concursolutions.com/
 ```
 
-`--headed` matters: the user may need to see the window (SSO, a code to type). Close only your own session at the end: `agent-browser --session concur close` (never `close --all`, it kills other agents' browsers).
+`--headed` matters: the user may need to see the window (SSO, a code to type). Windows comes with Edge; if Chrome isn't installed, or the user asks for Edge, add `--executable-path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"`. Options like `--init-script` take effect when the browser starts: if the session is already running without them, close it and open again (the profile keeps the sign-in). Close only your own session at the end: `agent-browser --session concur close` (never `close --all`, it kills other agents' browsers).
 
-**Run a helper** — send the library plus one call:
+**Run a helper** — send one call; the library is already in the page:
 
 ```powershell
-# Windows: base64 keeps Chinese text intact under any console code page.
-# -ExecutionPolicy Bypass: Windows blocks .ps1 files by default, and files
-# unpacked from a download are blocked even under RemoteSigned.
+# Windows. -ExecutionPolicy Bypass: Windows blocks .ps1 files by default, and
+# files unpacked from a download are blocked even under RemoteSigned.
 powershell -NoProfile -ExecutionPolicy Bypass -File "<skill>\scripts\concur.ps1" 'concur.report()'
+# A call holding quotes or Chinese text: write it to a UTF-8 file with your
+# file tool, then pass the file.
+powershell -NoProfile -ExecutionPolicy Bypass -File "<skill>\scripts\concur.ps1" -CallFile "$env:TEMP\concur-call.js"
 ```
 
 ```bash
 # macOS / Linux
-{ cat "<skill>/scripts/concur.js"; echo 'concur.report()'; } | agent-browser --session concur eval --stdin
+agent-browser --session concur eval 'concur.report()'
 ```
 
-`concur.ps1` passes the script on the command line (`eval -b`); Windows caps a command line at ~32,000 characters, which the library fits with room to spare. If it ever outgrows that, pipe it with `--stdin` after setting `$OutputEncoding = [Text.UTF8Encoding]::new()`.
+Windows PowerShell 5.1 drops the double quotes inside any argument it passes to another program, and treats curly quotes (“ ” ‘ ’) as its own string delimiters. `concur.ps1` base64-encodes the call and `-CallFile` keeps it off the command line, which covers JavaScript. For agent-browser's own commands, write selectors without double quotes (`[data-nuiexp=upload-receipt]`) or use the `@e` refs from `snapshot`.
 
-**Upload**: `agent-browser --session concur upload '[data-nuiexp="upload-receipt"]' "C:\path\invoice.pdf"`.
+**Upload**: `agent-browser --session concur upload '[data-nuiexp=upload-receipt]' "C:\path\invoice.pdf"`.
 
-**Wait** after anything that navigates: `agent-browser --session concur wait '[data-nuiexp="field-transactionAmount"]'` (or another element you expect), then call the next helper.
+**Wait** after anything that navigates: `agent-browser --session concur wait '[data-nuiexp=field-transactionAmount]'` (or another element you expect), then call the next helper.
 
 ## Harness browser with a JavaScript tool
 

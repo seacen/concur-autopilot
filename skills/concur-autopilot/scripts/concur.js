@@ -1,12 +1,11 @@
 // concur.js — SAP Concur (NextGen UI, /nui/expense) page helpers.
 //
 // Runs inside the Concur page through any browser tool's "evaluate JavaScript"
-// (agent-browser eval --stdin, Claude in Chrome javascript_tool, a built-in
-// browser's JS tool). Needs nothing installed on the host machine.
+// (agent-browser, Claude in Chrome javascript_tool, a built-in browser's JS
+// tool). Needs nothing installed on the host machine.
 //
-// Usage: send this whole file followed by ONE call expression, e.g.
-//   <contents of concur.js>
-//   concur.report()
+// Usage: load this file into the page (agent-browser --init-script, or paste it
+// into the JS tool), then evaluate ONE call expression, e.g. concur.report()
 // Every call returns a plain JSON-serialisable object (async calls return a Promise).
 //
 // Elements are located by Concur's data-nuiexp attributes ("field-<id>" for form
@@ -114,7 +113,15 @@
     if (!cal) throw new Error('calendar did not open');
     for (let i = 0; i < 60; i++) {
       const cell = $(`button[data-test="${iso}"]`, cal);
-      if (cell) { cell.click(); await sleep(400); return el.value; }
+      if (cell) {
+        cell.click();
+        await sleep(400);
+        // In a narrow window the calendar is a modal whose pick counts only after "Done".
+        const done = visible(cal) && $('button[data-toolbar-region="end"].sapcnqr-button--default', cal);
+        if (done) { done.click(); await sleep(400); }
+        if (!el.value) throw new Error(`picked ${iso} but the field stayed empty`);
+        return el.value;
+      }
       const shown = $$('button[data-test^="1"], button[data-test^="2"]', cal).map((b) => b.getAttribute('data-test')).filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t)).sort();
       if (!shown.length) break;
       $(`[data-calendar-action="${iso < shown[0] ? 'previous-view' : 'next-view'}"]`, cal).click();
@@ -305,21 +312,41 @@
     // Report summary: title, status, total, expenses and policy alerts.
     async report() {
       await waitFor(() => $(nx('report.title')));
-      const table = $(nx('report-entries-table')) || document;
-      const rows = $$('[role=row]', table).filter((tr) => $(nx('date-cell'), tr)).map((tr) => {
-        const cell = (n) => text($(nx(n), tr));
-        const thumb = $('[data-nuiexp^="receipt-thumbnail-button-"]', tr);
-        return {
-          date: cell('date-cell'),
-          type: cell('expense-type-cell'),
-          vendor: cell('vendor-name'),
-          location: cell('location-name'),
-          payment: cell('payment-type-cell'),
-          amount: cell('approved-amount'),
-          receipt: thumb ? thumb.getAttribute('data-nuiexp').slice('receipt-thumbnail-button-'.length) : null,
-          hasAlert: !!$(nx('badge-warning-icon'), tr),
-        };
-      });
+      const receiptOf = (row) => {
+        const thumb = $('[data-nuiexp^="receipt-thumbnail-button-"]', row);
+        return thumb ? thumb.getAttribute('data-nuiexp').slice('receipt-thumbnail-button-'.length) : null;
+      };
+      // A wide window shows a table; a narrow one shows a list of cards that
+      // holds only type, date and amount.
+      const table = $(nx('report-entries-table'));
+      const list = !table && $(nx('report-entries-list'));
+      const rows = list
+        ? $$('[role=listitem]', list).map((li) => {
+          const lines = text($(nx('list-main-cell'), li)).split('\n').map((l) => l.trim()).filter(Boolean);
+          return {
+            date: lines.find((l) => /^\d{4}-\d{2}-\d{2}$/.test(l)) || '',
+            type: lines[0] || '',
+            vendor: null,
+            location: null,
+            payment: null,
+            amount: text($(nx('approved-amount'), li)),
+            receipt: receiptOf(li),
+            hasAlert: !!$(nx('badge-warning-icon'), li),
+          };
+        })
+        : $$('[role=row]', table || document).filter((tr) => $(nx('date-cell'), tr)).map((tr) => {
+          const cell = (n) => text($(nx(n), tr));
+          return {
+            date: cell('date-cell'),
+            type: cell('expense-type-cell'),
+            vendor: cell('vendor-name'),
+            location: cell('location-name'),
+            payment: cell('payment-type-cell'),
+            amount: cell('approved-amount'),
+            receipt: receiptOf(tr),
+            hasAlert: !!$(nx('badge-warning-icon'), tr),
+          };
+        });
       // Alerts come grouped: the report itself, then one group per expense
       // ("费用 / 出租车 / CNY 112.60"), each a heading followed by a list.
       let alerts = [];
@@ -353,7 +380,8 @@
         reportId: (location.pathname.match(/\/reports\/([0-9A-F]+)/i) || [])[1] || null,
         title: text($(nx('report.title'))).split('\n')[0],
         status: text($(nx('report-status'))),
-        total: text($(nx('report-entries-table-footer'))),
+        // The list footer reads "<label>:\nCNY 35.00"; keep the amount line, as the table shows it.
+        total: text($(nx('report-entries-table-footer')) || $(nx('report-entries-list-footer'))).split('\n').pop().trim(),
         expenses: rows,
         alerts,
       };
